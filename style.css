@@ -1,0 +1,112 @@
+:root { --ink:#0f0d0a; --paper:#f4efe6; --muted:#bfb6a6; --gold:#c9a24b; }
+* { box-sizing:border-box; margin:0; padding:0; }
+[hidden] { display:none !important; }
+html { background:var(--ink); }
+body { color:var(--paper); font:300 16px/1.6 Jost, system-ui, sans-serif; }
+h1, h2, h3, .brand { font-family:"Cormorant Garamond", Georgia, serif; font-weight:500; line-height:1.05; }
+button, a { font:inherit; color:inherit; }
+button { cursor:pointer; border:0; background:none; }
+:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+
+.bar { position:fixed; inset:0 0 auto; z-index:10; display:flex; align-items:center; gap:24px; padding:14px 4vw; background:linear-gradient(#000c, #0000); }
+.brand { font-size:26px; text-decoration:none; white-space:nowrap; }
+#tabs { display:flex; gap:6px; margin-left:auto; overflow-x:auto; }
+#tabs a { text-decoration:none; padding:6px 14px; border:1px solid #fff3; border-radius:99px; font-size:14px; white-space:nowrap; }
+#tabs a[aria-current] { background:var(--paper); color:var(--ink); border-color:var(--paper); }
+.gold { background:var(--gold); color:#1b1408; font-weight:500; padding:12px 24px; border-radius:2px; letter-spacing:.02em; }
+.gold.small { padding:7px 16px; font-size:14px; white-space:nowrap; }
+.ghost { border:1px solid #fff5; border-radius:99px; padding:6px 16px; background:#0007; }
+
+#home { min-height:100svh; padding:110px 4vw 50px; }
+.intro { max-width:640px; margin-bottom:36px; }
+.intro h1 { font-size:clamp(46px, 7vw, 92px); margin-bottom:12px; }
+.intro p { color:var(--muted); max-width:46ch; }
+.cards { display:grid; grid-template-columns:repeat(3, 1fr); gap:20px; }
+.card { position:relative; display:block; aspect-ratio:3/4; max-height:68svh; width:100%; overflow:hidden; text-decoration:none; border-radius:3px; }
+.card img { width:100%; height:100%; object-fit:cover; transition:transform .8s ease; }
+.card:hover img, .card:focus-visible img { transform:scale(1.06); }
+.card div { position:absolute; inset:auto 0 0; padding:60px 22px 22px; background:linear-gradient(#0000, #000e); }
+.card h3 { font-size:34px; }
+.card p { color:var(--muted); font-size:14px; margin-bottom:14px; }
+.card span { display:inline-block; }
+
+#tour { position:relative; }
+.stage { position:sticky; top:0; height:100svh; overflow:hidden; }
+#film { position:absolute; inset:0; width:100%; height:100%; }
+.shade { position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg, #000b, #0000 45%), linear-gradient(#0000 55%, #000a); }
+.caption { position:absolute; left:4vw; bottom:12svh; max-width:min(400px, 88vw); transition:opacity .35s, transform .35s; }
+.caption.out { opacity:0; transform:translateY(14px); }
+.caption h2 { font-size:clamp(38px, 5.4vw, 70px); margin:6px 0 10px; text-shadow:0 2px 20px #000a; }
+.caption p { margin-bottom:20px; color:#eee6d8; text-shadow:0 1px 10px #000; }
+.count { font-size:13px; letter-spacing:.18em; color:var(--gold); }
+#dots { position:absolute; right:2vw; top:50%; transform:translateY(-50%); list-style:none; display:flex; flex-direction:column; gap:2px; }
+#dots button { display:flex; align-items:center; justify-content:flex-end; gap:10px; width:100%; padding:5px 4px; font-size:13px; }
+#dots button::after { content:""; width:8px; height:8px; border-radius:50%; background:#fff6; }
+#dots button span { opacity:0; transition:opacity .2s; text-shadow:0 1px 6px #000; }
+#dots button:hover span, #dots button:focus-visible span, #dots button[aria-current] span { opacity:1; }
+#dots button[aria-current]::after { background:var(--gold); transform:scale(1.35); }
+.scrollhint { position:absolute; bottom:3svh; left:50%; translate:-50% 0; font-size:13px; letter-spacing:.2em; animation:bob 1.6s infinite ease-in-out; }
+@keyframes bob { 50% { transform:translateY(6px); } }
+.progress { position:absolute; inset:auto 0 0; height:3px; background:#fff2; }
+.progress i { display:block; height:100%; background:var(--gold); width:0; }
+
+#viewer { position:fixed; inset:0; z-index:20; background:#000; touch-action:none; user-select:none; }
+#backdrop { position:absolute; inset:-40px; background-size:cover; background-position:center; filter:blur(30px) brightness(.35); }
+#gl { position:absolute; top:0; left:50%; translate:-50% 0; display:block; outline:none; cursor:grab; transition:opacity .35s; }
+#gl:active { cursor:grabbing; }
+#gl.fading { opacity:0; }
+#loading { position:absolute; top:50%; left:50%; translate:-50% -50%; background:#000b; padding:8px 18px; border-radius:99px; }
+.arrow { position:absolute; top:50%; translate:0 -50%; width:46px; height:46px; border-radius:50%; background:#0009; border:1px solid #fff4; font-size:28px; line-height:1; }
+#prev { left:14px; }
+#next { right:14px; }
+.v-top { position:absolute; inset:0 0 auto; display:flex; align-items:center; gap:14px; padding:14px 16px; background:linear-gradient(#000b, #0000); }
+.v-top strong { font:500 24px "Cormorant Garamond", serif; }
+#close { margin-left:auto; }
+#rooms button { border:1px solid #fff4; border-radius:99px; padding:5px 14px; background:#0009; font-size:14px; white-space:nowrap; }
+#rooms button[aria-pressed="true"] { background:var(--gold); border-color:var(--gold); color:#1b1408; }
+#rooms { position:absolute; inset:auto 0 34px; display:flex; gap:6px; padding:0 16px; overflow-x:auto; scrollbar-width:none; }
+.help { position:absolute; top:70px; left:50%; translate:-50% 0; background:#000a; padding:6px 14px; border-radius:99px; font-size:13px; white-space:nowrap; pointer-events:none; transition:opacity .6s; }
+.note { position:absolute; bottom:8px; left:16px; font-size:11px; color:#fffa; pointer-events:none; }
+#stick { display:none; position:absolute; left:22px; bottom:90px; width:110px; height:110px; border-radius:50%; border:1px solid #fff6; background:#0005; }
+#stick i { position:absolute; left:33px; top:33px; width:44px; height:44px; border-radius:50%; background:#fffb; }
+@media (pointer:coarse) { #stick { display:block; } }
+
+@media (max-width:760px) {
+  .bar { flex-wrap:wrap; gap:8px 12px; }
+  .brand { font-size:22px; }
+  #walkTop { margin-left:auto; }
+  #tabs { order:3; width:100%; margin:0; }
+  #home { padding-top:130px; }
+  .cards { grid-template-columns:1fr; }
+  .card { aspect-ratio:4/5; max-height:none; }
+  .shade { background:linear-gradient(#0000 45%, #000d); }
+  .caption { bottom:7svh; }
+  #dots button span { display:none; }
+  .help { font-size:11px; }
+}
+@media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
+
+/* interior-design walk */
+#studio { position:fixed; inset:0; z-index:20; background:#000; touch-action:none; user-select:none; }
+#sgl { width:100%; height:100%; display:block; outline:none; cursor:grab; }
+#sgl:active { cursor:grabbing; }
+#sLoading { position:absolute; top:50%; left:50%; translate:-50% -50%; background:#000c; padding:8px 18px; border-radius:99px; white-space:nowrap; }
+#sFloors { display:flex; gap:6px; margin-left:auto; }
+#sClose:only-child, #sFloors:empty + #sClose { margin-left:auto; }
+#sFloors button, #sRooms button { border:1px solid #fff4; border-radius:99px; padding:5px 14px; background:#0009; font-size:14px; white-space:nowrap; }
+#sFloors button[aria-pressed="true"], #sRooms button[aria-pressed="true"] { background:var(--gold); border-color:var(--gold); color:#1b1408; }
+#sRooms { position:absolute; inset:auto 0 34px; display:flex; gap:6px; padding:0 16px; overflow-x:auto; scrollbar-width:none; }
+#sStick { display:none; position:absolute; left:22px; bottom:90px; width:110px; height:110px; border-radius:50%; border:1px solid #fff6; background:#0005; }
+#sStick i { position:absolute; left:33px; top:33px; width:44px; height:44px; border-radius:50%; background:#fffb; }
+@media (pointer:coarse) { #sStick { display:block; } }
+#designTop { font-size:14px; white-space:nowrap; }
+#design { margin-left:8px; }
+@media (max-width:600px) {
+  #sRooms { bottom:52px; }
+  #studio .v-top { flex-wrap:wrap; gap:8px; }
+  #studio .v-top strong { font-size:19px; }
+  #sFloors button { font-size:13px; padding:4px 10px; }
+}
+
+#sDoor { position:absolute; left:50%; translate:-50% 0; bottom:96px; background:var(--gold); color:#1b1408; border:0; border-radius:99px; padding:10px 22px; font-weight:500; }
+@media (max-width:600px) { #sDoor { bottom:120px; left:auto; right:18px; translate:none; } }
