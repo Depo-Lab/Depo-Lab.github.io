@@ -1,4 +1,5 @@
 import { HOUSES } from './data.js';
+import { lang, t, switchLang, translatePage } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
 const film = $('film');
@@ -18,10 +19,10 @@ let studio = null;
 
 $('cards').innerHTML = HOUSES.map((h) => `
   <a class="card" href="#/${h.id}">
-    <img src="media/${h.id}/cover.webp" alt="${h.name} içinden görünüm">
-    <div><h3>${h.name}</h3><p>${h.place}</p><span class="gold small">Turu başlat</span></div>
+    <img src="media/${h.id}/cover.webp" alt="${t(h.name)} · ${t('içinden görünüm')}">
+    <div><h3>${t(h.name)}</h3><p>${t(h.place)}</p><span class="gold small">${t('Turu başlat')}</span></div>
   </a>`).join('');
-$('tabs').innerHTML = HOUSES.map((h) => `<a href="#/${h.id}" data-id="${h.id}">${h.name}</a>`).join('');
+$('tabs').innerHTML = HOUSES.map((h) => `<a href="#/${h.id}" data-id="${h.id}">${t(h.name)}</a>`).join('');
 
 // ---------- frame loading: coarse pass first, then fill in ----------
 function loadFrames(h) {
@@ -81,7 +82,7 @@ function place(img, alpha = 1, zoom = 1) {
   const s = (fill ? Math.max : Math.min)(W / img.width, H / img.height) * zoom;
   const w = img.width * s, h = img.height * s;
   // on wide screens keep tall pictures a little right of centre so the caption has room
-  const x = (W - w) * (!fill && W > H && w < W ? 0.62 : 0.5);
+  const x = (W - w) * (!fill && W > H && w < W ? (lang === 'ar' ? 0.38 : 0.62) : 0.5);
   ctx.globalAlpha = alpha;
   if (!fill) {
     tinyCtx.drawImage(img, 0, 0, 24, 24);
@@ -138,8 +139,8 @@ function setChapter(i) {
   setChapter.timer = setTimeout(() => {
     const c = house.chapters[i];
     $('count').textContent = `${String(i + 1).padStart(2, '0')} / ${String(house.chapters.length).padStart(2, '0')}`;
-    $('title').textContent = c.title;
-    $('text').textContent = c.text;
+    $('title').textContent = t(c.title);
+    $('text').textContent = t(c.text);
     cap.classList.remove('out');
   }, 180);
   document.querySelectorAll('#dots button').forEach((b, k) => b.toggleAttribute('aria-current', k === i));
@@ -147,6 +148,7 @@ function setChapter(i) {
 
 function open(id) {
   const h = HOUSES.find((x) => x.id === id) || null;
+  if (auto && h?.id !== auto.list[auto.n]) stopAuto();
   viewer?.close();
   studio?.close();
   house = h;
@@ -155,10 +157,11 @@ function open(id) {
   $('walkTop').hidden = !h;
   $('designTop').hidden = !h;
   document.querySelectorAll('#tabs a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.id === h?.id));
-  document.title = h ? `${h.name} · Sanal Tur` : 'Üç Ev · Sanal Tur';
+  document.title = h ? `${t(h.name)} · ${t('Sanal Tur')}` : t('Üç Ev · Sanal Tur');
+  $('autoTop').hidden = !h;
   scrollTo(0, 0);
   if (!h) return;
-  $('dots').innerHTML = h.chapters.map((c, i) => `<li><button data-i="${i}" aria-label="${c.title}"><span>${c.title}</span></button></li>`).join('');
+  $('dots').innerHTML = h.chapters.map((c, i) => `<li><button data-i="${i}" aria-label="${t(c.title)}"><span>${t(c.title)}</span></button></li>`).join('');
   frames = loadFrames(h);
   layout();
 }
@@ -177,7 +180,7 @@ async function walk(chapterTitle) {
     viewer.open(house, chapterTitle);
   } catch (err) {
     console.error(err);
-    alert('3D gezinti bu cihazda açılamadı.');
+    alert(t('3D gezinti bu cihazda açılamadı.'));
   }
 }
 async function design(chapterTitle) {
@@ -186,13 +189,77 @@ async function design(chapterTitle) {
     studio.open(house, chapterTitle);
   } catch (err) {
     console.error(err);
-    alert('3D gezinti bu cihazda açılamadı.');
+    alert(t('3D gezinti bu cihazda açılamadı.'));
   }
 }
 $('design').addEventListener('click', () => design(house.chapters[current]?.title));
 $('designTop').addEventListener('click', () => design(house.chapters[current]?.title));
 $('walk').addEventListener('click', () => walk(house.chapters[current]?.title));
 $('walkTop').addEventListener('click', () => walk(house.chapters[current]?.title));
+
+// ---------- automatic presentation: scrolls slowly through every home, one after another ----------
+const SPEED = 170; // pixels per second, about 12 film frames
+let auto = null;
+
+function labelAuto() {
+  document.querySelectorAll('.auto').forEach((b) => {
+    b.textContent = auto ? `❚❚ ${t('Tanıtımı durdur')}` : `▶ ${t('Otomatik tanıtım')}`;
+    b.setAttribute('aria-pressed', !!auto);
+  });
+}
+
+function stopAuto() {
+  if (!auto) return;
+  cancelAnimationFrame(auto.raf);
+  auto = null;
+  labelAuto();
+}
+
+// starts with the home on screen (or the first one) and goes on to the other two
+function startAuto() {
+  const first = Math.max(0, HOUSES.indexOf(house));
+  auto = { list: HOUSES.map((_, k) => HOUSES[(first + k) % HOUSES.length].id), n: 0, pos: 0, last: 0, wait: 0, rest: 1.5, raf: 0 };
+  labelAuto();
+  if (house) scrollTo(0, 0);
+  else location.hash = `#/${auto.list[0]}`;
+  auto.raf = requestAnimationFrame(tickAuto);
+}
+
+function tickAuto(time) {
+  if (!auto) return;
+  const dt = Math.min(0.25, (time - auto.last) / 1000 || 0);
+  auto.last = time;
+  if (house?.id === auto.list[auto.n] && segments.length) {
+    const end = segments.at(-1).to;
+    const s = segments.find((g) => auto.pos < g.to) || segments.at(-1);
+    const f = s.c.start + Math.min(s.c.end - s.c.start, Math.floor((auto.pos - s.from) / PX_PER_FRAME));
+    // on a slow connection wait for the pictures instead of skipping over them
+    const ready = frames.slice(Math.max(0, f - 4), f + 5).some(Boolean);
+    auto.wait = ready ? 0 : auto.wait + dt;
+    if (auto.rest > 0) auto.rest -= dt;
+    else if (auto.pos >= end) {
+      if (++auto.n >= auto.list.length) return stopAuto();
+      auto.pos = 0;
+      auto.rest = 1.5;
+      location.hash = `#/${auto.list[auto.n]}`;
+    } else if (ready || auto.wait > 4) {
+      auto.pos = Math.min(end, auto.pos + SPEED * dt);
+      scrollTo({ top: $('tour').offsetTop + auto.pos, behavior: 'instant' });
+      if (auto.pos >= end) auto.rest = 2.5;
+    }
+  }
+  auto.raf = requestAnimationFrame(tickAuto);
+}
+
+document.querySelectorAll('.auto').forEach((b) => b.addEventListener('click', () => (auto ? stopAuto() : startAuto())));
+// any action by the visitor hands the controls back
+for (const ev of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+  addEventListener(ev, (e) => { if (!e.target.closest?.('.auto')) stopAuto(); }, { passive: true });
+}
+$('langBtn').textContent = lang === 'ar' ? 'Türkçe' : 'العربية';
+$('langBtn').addEventListener('click', switchLang);
+translatePage();
+labelAuto();
 
 addEventListener('scroll', schedule, { passive: true });
 let lastWidth = innerWidth;

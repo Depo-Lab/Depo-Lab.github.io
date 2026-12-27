@@ -1,5 +1,6 @@
 // Walkable interior-design version of each house: real-world scanned textures and CC0 furniture (Poly Haven).
 import * as THREE from 'three';
+import { t } from './i18n.js';
 import { GLTFLoader } from './vendor/jsm/loaders/GLTFLoader.js';
 import { RGBELoader } from './vendor/jsm/loaders/RGBELoader.js';
 import { RoundedBoxGeometry } from './vendor/jsm/geometries/RoundedBoxGeometry.js';
@@ -1690,9 +1691,9 @@ export function createStudio() {
     built.levels[1]?.group.traverse((o) => { if (o.isMesh) o.castShadow = n === 1 && o.userData.casts; });
     renderer.shadowMap.needsUpdate = true;
     $('sFloors').innerHTML = plan.floors.length > 1
-      ? plan.floors.map((f, i) => `<button data-id="${f.id}" aria-pressed="${i === n}">${f.name}</button>`).join('')
+      ? plan.floors.map((f, i) => `<button data-id="${f.id}" aria-pressed="${i === n}">${t(f.name)}</button>`).join('')
       : '';
-    $('sRooms').innerHTML = floor.rooms.filter((r) => !r.hide).map((r) => `<button data-id="${r.id}">${r.name}</button>`).join('');
+    $('sRooms').innerHTML = floor.rooms.filter((r) => !r.hide).map((r) => `<button data-id="${r.id}">${t(r.name)}</button>`).join('');
   }
 
   // stand on a free spot near the room edge and look towards the room centre
@@ -1730,7 +1731,7 @@ export function createStudio() {
     const mine = ++token;
     const p = plan;
     $('sLoading').hidden = false;
-    $('sLoading').textContent = 'Oda döşeniyor…';
+    $('sLoading').textContent = t('Oda döşeniyor…');
     if (!houses.has(p)) houses.set(p, buildHouse(p));
     const [data] = await Promise.all([houses.get(p), environment]);
     if (mine !== token) return;
@@ -1773,7 +1774,7 @@ export function createStudio() {
     }
     const d = nearDoor();
     $('sDoor').hidden = !d;
-    if (d) $('sDoor').textContent = d.open ? 'Kapıyı kapat' : 'Kapıyı aç';
+    if (d) $('sDoor').textContent = t(d.open ? 'Kapıyı kapat' : 'Kapıyı aç');
   }
 
   function resize() {
@@ -1876,7 +1877,7 @@ export function createStudio() {
   const report = (err) => {
     console.error(err);
     $('sLoading').hidden = false;
-    $('sLoading').textContent = 'Oda yüklenemedi, tekrar deneyin.';
+    $('sLoading').textContent = t('Oda yüklenemedi, tekrar deneyin.');
   };
   $('sFloors').addEventListener('click', (e) => {
     const b = e.target.closest('button');
@@ -1912,11 +1913,11 @@ export function createStudio() {
       }
       root.hidden = false;
       document.body.style.overflow = 'hidden';
-      $('sName').textContent = house.name;
+      $('sName').textContent = t(house.name);
       $('sHelp').style.opacity = 1;
       $('sHelp').textContent = phone
-        ? 'Daireyle yürüyün · kapıya dokunarak açın'
-        : 'W A S D ile yürüyün · kapıya tıklayın veya E';
+        ? t('Daireyle yürüyün · kapıya dokunarak açın')
+        : t('W A S D ile yürüyün · kapıya tıklayın veya E');
       const [f, r] = plan.chapters[chapterTitle] || [plan.floors[0].id];
       resize();
       show(f, r).catch(report);

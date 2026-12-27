@@ -1,6 +1,7 @@
 // 3D rooms built from the real photographs: every pixel is pushed to its estimated depth.
 import * as THREE from './vendor/three.module.min.js';
 import { VIEWS } from './views.js';
+import { t } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -216,7 +217,7 @@ export function createViewer() {
 
   const report = (err) => {
     console.error(err);
-    $('loading').textContent = 'Oda yüklenemedi, tekrar deneyin.';
+    $('loading').textContent = t('Oda yüklenemedi, tekrar deneyin.');
   };
   $('rooms').addEventListener('click', (e) => {
     const b = e.target.closest('button');
@@ -244,13 +245,13 @@ export function createViewer() {
       views = VIEWS[h.id];
       root.hidden = false;
       document.body.style.overflow = 'hidden';
-      $('vName').textContent = h.name;
-      $('loading').textContent = 'Oda hazırlanıyor…';
+      $('vName').textContent = t(h.name);
+      $('loading').textContent = t('Oda hazırlanıyor…');
       $('help').style.opacity = 1;
       $('help').textContent = matchMedia('(pointer:coarse)').matches
-        ? 'Sürükleyerek bakın · daireyle ilerleyin'
-        : 'Sürükleyerek bakın · fare tekeri veya W A S D ile ilerleyin';
-      $('rooms').innerHTML = views.map((v, i) => `<button data-i="${i}">${v.name}</button>`).join('');
+        ? t('Sürükleyerek bakın · daireyle ilerleyin')
+        : t('Sürükleyerek bakın · fare tekeri veya W A S D ile ilerleyin');
+      $('rooms').innerHTML = views.map((v, i) => `<button data-i="${i}">${t(v.name)}</button>`).join('');
       touched = false;
       running = true;
       show(Math.max(0, views.findIndex((v) => v.chapters.includes(chapterTitle)))).catch(report);
